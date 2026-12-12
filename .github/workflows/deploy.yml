@@ -1,0 +1,50 @@
+name: Deploy to Azure
+
+# The button: Actions > Deploy to Azure > Run workflow.
+# Sign-in uses OIDC (no secret). Run scripts/bootstrap.sh once to set it up.
+on:
+  workflow_dispatch:
+    inputs:
+      annaObjectId:
+        description: Object ID of a real user who may approve invoices (empty = skip)
+        required: false
+        default: ''
+      enableObo:
+        description: Flow 5, on-behalf-of (consent + secret reference)
+        type: boolean
+        default: true
+      deployDaemon:
+        description: Also create the optional daemon app
+        type: boolean
+        default: false
+      location:
+        description: Azure region
+        default: westeurope
+      namePrefix:
+        description: Name prefix (3 to 10 lower case letters or digits)
+        default: invoicehub
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy
+        env:
+          AZURE_LOCATION: ${{ inputs.location }}
+          NAME_PREFIX: ${{ inputs.namePrefix }}
+          ANNA_OBJECT_ID: ${{ inputs.annaObjectId }}
+          ENABLE_OBO: ${{ inputs.enableObo }}
+          DEPLOY_DAEMON: ${{ inputs.deployDaemon }}
+        run: ./scripts/deploy.sh

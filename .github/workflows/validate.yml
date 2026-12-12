@@ -1,0 +1,20 @@
+name: Validate Bicep
+
+# Compiles the Bicep files. No Azure login needed.
+on:
+  push:
+    paths: [ 'infra/**', '.github/workflows/validate.yml' ]
+  pull_request:
+    paths: [ 'infra/**' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Lint the scripts
+        run: |
+          for f in scripts/*.sh; do bash -n "$f"; done

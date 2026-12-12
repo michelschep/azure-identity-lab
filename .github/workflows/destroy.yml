@@ -1,0 +1,34 @@
+name: Destroy in Azure
+
+# Removes the resources and the app registrations again. Type "destroy" to confirm.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type destroy to confirm
+        required: true
+      namePrefix:
+        description: Name prefix used at deploy time
+        default: invoicehub
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  destroy:
+    if: ${{ inputs.confirm == 'destroy' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Destroy
+        env:
+          NAME_PREFIX: ${{ inputs.namePrefix }}
+        run: ./scripts/destroy.sh

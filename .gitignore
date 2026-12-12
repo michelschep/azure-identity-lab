@@ -1,0 +1,8 @@
+*.zip
+out/
+bin/
+obj/
+.vs/
+.vscode/
+*.local.json
+.env
